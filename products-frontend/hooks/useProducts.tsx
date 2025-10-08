@@ -9,6 +9,13 @@ export type Product = {
   stock: number;
 };
 
+export function useProduct(id: string) {
+  return useQuery({
+    queryKey: ["product", id],
+    queryFn: async () => (await api.get(`/products/${id}`)).data,
+  });
+}
+
 export function useProducts(params: {
   page: number;
   search: string;
@@ -45,11 +52,10 @@ export function useUpdateProduct() {
   });
 }
 
-export function useDeleteProduct() {
+export function useDeleteProduct(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      api.delete(`/products/${id}`).then((r) => r.data),
+    mutationFn: () => api.delete(`/products/${id}`).then((r) => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["products"] }),
   });
 }

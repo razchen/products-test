@@ -51,7 +51,7 @@ const NAV: NavSection[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
       { label: "Users", href: "/users", icon: Users },
-      { label: "Tasks", href: "/tasks", icon: ListTodo },
+      { label: "Products", href: "/products", icon: ListTodo },
     ],
   },
   {

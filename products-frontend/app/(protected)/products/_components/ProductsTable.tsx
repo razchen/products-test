@@ -13,6 +13,7 @@ import {
   PaginationPrevious,
   PaginationNext,
 } from "@/components/ui/pagination";
+import Link from "next/link";
 
 export type ProductSortCol =
   | "name"
@@ -31,6 +32,7 @@ type Row = {
 };
 
 type Props = {
+  page: number;
   rows: Row[];
   isLoading: boolean;
   isError: boolean;
@@ -39,12 +41,12 @@ type Props = {
   sortBy: ProductSortCol;
   sortDir: "asc" | "desc";
   onSortChange: (col: ProductSortCol) => void;
-  onLimitChange: (n: number) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
 };
 
 export default function ProductsTable({
+  page,
   rows,
   isLoading,
   isError,
@@ -56,9 +58,7 @@ export default function ProductsTable({
   onPrevPage,
   onNextPage,
 }: Props) {
-  const itemsOnPage = rows.length;
-  const canPrev = total > 0 && total > 0; // real check is external page state; buttons call the handlers
-  const canNext = itemsOnPage > 0 && itemsOnPage < limit ? false : true; // UI-wise you’ll still use total in the parent
+  const maxPage = Math.ceil(total / limit);
 
   return (
     <div className="overflow-hidden rounded-lg border">
@@ -126,7 +126,9 @@ export default function ProductsTable({
           ) : (
             rows.map((p) => (
               <TableRow key={p.id}>
-                <TableCell>{p.name}</TableCell>
+                <TableCell>
+                  <Link href={`/products/${p.id}`}>{p.name}</Link>
+                </TableCell>
                 <TableCell>{p.description}</TableCell>
                 <TableCell className="tabular-nums">
                   ${p.price.toFixed(2)}
@@ -143,7 +145,7 @@ export default function ProductsTable({
       <div className="flex items-center justify-between border-t px-3 py-2 text-sm">
         <div className="text-muted-foreground">
           <span>
-            {itemsOnPage} of {total} row(s)
+            {page} - {maxPage} of {total} row(s)
           </span>
         </div>
         <div className="flex items-center gap-2">

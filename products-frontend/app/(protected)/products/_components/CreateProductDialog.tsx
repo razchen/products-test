@@ -21,17 +21,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useCreateProduct } from "@/hooks/useProducts";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 const schema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters long"),
   description: z
     .string()
     .min(3, "Description must be at least 3 characters long"),
-  price: z.coerce.number().positive(),
-  stock: z.coerce.number().positive(),
+  price: z.number().nonnegative(),
+  stock: z.number().nonnegative(),
 });
 
-type FormValues = z.infer<typeof schema>;
+type FormIn = {
+  name: string;
+  description: string;
+  price: number;
+  stock: number;
+};
+
+type FormOut = z.infer<typeof schema>;
 
 interface CreateProductDialogProps {
   open: boolean;
@@ -42,8 +50,8 @@ const CreateProductDialog = ({
   open,
   onOpenChange,
 }: CreateProductDialogProps) => {
-  const form = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
+  const form = useForm<FormIn, unknown, FormOut>({
+    resolver: zodResolver<FormIn, unknown, FormOut>(schema),
     defaultValues: {
       name: "",
       description: "",
@@ -54,7 +62,7 @@ const CreateProductDialog = ({
 
   const createMut = useCreateProduct();
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: FormOut) => {
     try {
       await createMut.mutateAsync({
         name: values.name.trim(),
@@ -66,8 +74,9 @@ const CreateProductDialog = ({
       form.reset();
       toast.success("Product created successfully");
       onOpenChange(false);
-    } catch (e: any) {
-      const errorMsg = e?.response?.data?.message ?? "Something went wrong";
+    } catch (e: unknown) {
+      const errorMsg = getErrorMessage(e);
+      toast.error(errorMsg);
       console.error(errorMsg);
     }
   };
@@ -83,7 +92,7 @@ const CreateProductDialog = ({
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
+            <FormField<FormIn>
               control={form.control}
               name="name"
               render={({ field }) => (
@@ -113,26 +122,48 @@ const CreateProductDialog = ({
               )}
             />
 
-            <FormField
+            <FormField<FormIn>
               control={form.control}
               name="price"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Price</FormLabel>
-                  <Input type="number" placeholder="e.g. 5" {...field} />
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    step="1"
+                    min={0}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                    placeholder="e.g. 5"
+                  />
                   <FormDescription>Price of product</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <FormField
+            <FormField<FormIn>
               control={form.control}
               name="stock"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Stock</FormLabel>
-                  <Input type="number" placeholder="e.g. 5" {...field} />
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    step="1"
+                    min={0}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                    placeholder="e.g. 5"
+                  />
                   <FormDescription>Stock of product</FormDescription>
                   <FormMessage />
                 </FormItem>

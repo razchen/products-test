@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import CreateProductDialog from "./_components/CreateProductDialog";
 
 export default function ProductsPage() {
+  const LIMIT = 5;
+
   const [page, setPage] = React.useState(1);
-  const [limit, setLimit] = React.useState(10);
   const [search, setSearch] = React.useState("");
   const [sortBy, setSortBy] = React.useState<ProductSortCol>("name");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
@@ -44,10 +45,11 @@ export default function ProductsPage() {
       </div>
 
       <ProductsTable
+        page={page}
         rows={items}
         isLoading={isLoading}
         isError={!!isError}
-        limit={limit}
+        limit={LIMIT}
         total={total}
         sortBy={sortBy}
         sortDir={sortDir}
@@ -58,12 +60,8 @@ export default function ProductsPage() {
             return col;
           })
         }
-        onLimitChange={(n) => {
-          setLimit(n);
-          setPage(1);
-        }}
         onPrevPage={() => setPage((p) => Math.max(1, p - 1))}
-        onNextPage={() => setPage((p) => (p * limit < total ? p + 1 : p))}
+        onNextPage={() => setPage((p) => (p * LIMIT < total ? p + 1 : p))}
       />
 
       <CreateProductDialog
