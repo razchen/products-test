@@ -22,8 +22,8 @@ export class UserService {
     const LIMIT = 10;
     const page = q.page || 1;
     const search = q.search || '';
-    const sortBy = q.sortBy || 'created_at';
-    const sortDir = q.sortDir === 'asc' ? 'ASC' : 'DESC';
+
+    const sortDir = q.sortDir?.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
 
     const qb = this.userRepo.createQueryBuilder('user');
     const term = `%${search}%`;
@@ -34,21 +34,17 @@ export class UserService {
 
     const sortMap: Record<string, string> = {
       name: 'user.name',
-      createdAt: 'user.created_at',
+      created_at: 'user.created_at',
     };
+    const sortByRaw = q.sortBy ?? 'created_at';
+    const sortCol = sortMap[sortByRaw] ?? 'user.created_at';
 
     qb.skip((page - 1) * LIMIT);
     qb.take(LIMIT);
-    qb.orderBy(sortMap[sortBy], sortDir);
+    qb.orderBy(sortCol, sortDir);
 
     const [items, total] = await qb.getManyAndCount();
-
-    return {
-      items,
-      total,
-      page,
-      limit: LIMIT,
-    };
+    return { items, total, page, limit: LIMIT };
   }
 
   async findOne(id: number): Promise<User> {
