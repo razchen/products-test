@@ -10,15 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  Menu,
-  Sun,
-  Moon,
-  Monitor,
-  Search,
-  Bell,
-  PanelLeft,
-} from "lucide-react";
+import { Menu, Search, Bell, PanelLeft } from "lucide-react";
 
 export default function Navbar({
   onToggleSidebar,
@@ -43,8 +35,6 @@ export default function Navbar({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-
-  const modeLabel = "dark";
 
   return (
     <header className="sticky top-0 z-40 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
