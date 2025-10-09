@@ -8,17 +8,17 @@ describe('UserController', () => {
   let service: jest.Mocked<UserService>;
 
   beforeEach(async () => {
-    const userMock: jest.Mocked<UserService> = {
+    const serviceMock: jest.Mocked<UserService> = {
       create: jest.fn(),
-      findAll: jest.fn(),
-      findOne: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
+      findAll: jest.fn(),
+      findOne: jest.fn(),
     } as unknown as jest.Mocked<UserService>;
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [{ provide: UserService, useValue: userMock }],
+      providers: [{ provide: UserService, useValue: serviceMock }],
     }).compile();
 
     controller = module.get(UserController);
@@ -63,7 +63,7 @@ describe('UserController', () => {
       items: [{ id: 2 }],
       page: 2,
       limit: 10,
-      total: 17,
+      total: 100,
     } as any;
 
     service.findAll.mockResolvedValue(pagination);

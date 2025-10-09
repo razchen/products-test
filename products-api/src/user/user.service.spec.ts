@@ -5,16 +5,16 @@ import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 
 function makeQbMock<T extends ObjectLiteral>() {
-  // chainable stubs
   const chain = {
     where: jest.fn().mockReturnThis(),
     skip: jest.fn().mockReturnThis(),
     take: jest.fn().mockReturnThis(),
     orderBy: jest.fn().mockReturnThis(),
-    getManyAndCount: jest.fn(),
+    getManyAndCount: jest.fn().mockReturnThis(),
   };
-  // Cast once to the QB type
+
   const qb = chain as unknown as jest.Mocked<SelectQueryBuilder<T>>;
+
   return { qb, chain };
 }
 
@@ -44,7 +44,7 @@ describe('UserService', () => {
     jest.clearAllMocks();
   });
 
-  it('findAll(): paginates & sorts with defaults', async () => {
+  it('findAll(): paginate & sorts with defaults', async () => {
     const { qb, chain } = makeQbMock<User>();
     repo.createQueryBuilder.mockReturnValue(qb);
 
@@ -57,7 +57,6 @@ describe('UserService', () => {
     expect(res).toEqual({ items: [{ id: 1 }], total: 1, page: 1, limit: 10 });
   });
 
-  // --- findAll (with search + sort asc by name + page 2) ---
   it('findAll(): applies search, sortBy=name asc, page=2', async () => {
     const { qb, chain } = makeQbMock<User>();
     repo.createQueryBuilder.mockReturnValue(qb);
@@ -74,7 +73,7 @@ describe('UserService', () => {
     expect(chain.where).toHaveBeenCalledWith('user.name LIKE :term', {
       term: '%raz%',
     });
-    // page 2, limit 10 -> skip 10, take 10
+
     expect(chain.skip).toHaveBeenCalledWith(10);
     expect(chain.take).toHaveBeenCalledWith(10);
     expect(chain.orderBy).toHaveBeenCalledWith('user.name', 'ASC');
@@ -82,8 +81,7 @@ describe('UserService', () => {
     expect(res.items).toHaveLength(1);
   });
 
-  // --- findOne ---
-  it('findOne(): returns user when found', async () => {
+  it('findOne(): return user when found', async () => {
     repo.findOneOrFail.mockResolvedValue({ id: 5 } as User);
     await expect(service.findOne(5)).resolves.toEqual({ id: 5 });
     expect(repo.findOneOrFail).toHaveBeenCalledWith({ where: { id: 5 } });
@@ -94,13 +92,13 @@ describe('UserService', () => {
     await expect(service.findOne(123)).rejects.toThrow('not found');
   });
 
-  // --- update ---
-  it('update(): merges fields and saves', async () => {
+  it('update(0: merges fields and saves', async () => {
     repo.findOneOrFail.mockResolvedValue({
       id: 9,
       name: 'Old',
       email: 'a@a.com',
     } as User);
+
     repo.save.mockResolvedValue({
       id: 9,
       name: 'New',
@@ -117,8 +115,7 @@ describe('UserService', () => {
     expect(out.name).toBe('New');
   });
 
-  // --- remove ---
-  it('remove(): deletes and returns true', async () => {
+  it('remove(): deletes and return true', async () => {
     repo.delete.mockResolvedValue({} as any);
     await expect(service.remove(7)).resolves.toBe(true);
     expect(repo.delete).toHaveBeenCalledWith(7);

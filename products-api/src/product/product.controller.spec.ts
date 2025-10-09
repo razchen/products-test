@@ -22,7 +22,7 @@ describe('ProductController', () => {
     }).compile();
 
     controller = module.get(ProductController);
-    service = module.get(ProductService) as jest.Mocked<ProductService>;
+    service = module.get(ProductService);
   });
 
   it('should be defined', () => {
